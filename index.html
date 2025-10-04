@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <canvas id="areajogo"></canvas>
+    <title>Document</title>
+</head>
+<body onload="desenhar()">
+    <script>
+        let area_jogo = document.getElementById("areajogo");
+        let ctx = area_jogo.getContext("2d");
+
+        area_jogo.width = window.innerWidth;
+        area_jogo.height = window.innerHeight;
+
+        let player = new Image();
+        player.src = "assets/imgs/plyr1.png";
+
+        let fundo = new Image();
+        fundo.src = "assets/imgs/cidade.jpg"
+
+        let selva = new Image();
+        selva.src = "assets/imgs/selva.png"
+
+        let piso = new Image();
+        piso.src = "assets/imgs/piso.png"
+
+        let blc1 = new Image();
+        blc1.src = "assets/imgs/bloco1.png"
+
+   let plrProps = {    
+        x: area_jogo.width * 0.10,
+        y: area_jogo.height * 0.70,
+        larg: area_jogo.width * 0.10,
+        alt: area_jogo.height * 0.25,
+   };
+   let pisoProps = {    
+        x: 0,
+        y: area_jogo.height * 0.80,
+        larg: area_jogo.width,
+        alt: area_jogo.height * 0.20,
+   };
+   let selvaProps = {    
+        x: 0,
+        y: 0,
+        larg: area_jogo.width,
+        alt: area_jogo.height,
+   };
+      let fundoProps = {    
+        x: 0,
+        y: 0,
+        larg: area_jogo.width,
+        alt: area_jogo.height,
+   };
+
+        const TILESIZE = area_jogo.width * 0.05;
+
+        let tilemap = [
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [0, 0, 0, 2, 0, 0, 0, 2, 0, 0],
+            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+        ];
+
+        var veloc = 1;
+        var velocY = 1;
+        var gravid = 0.7;
+        var noChao = true;
+
+        var keys = {}; // Teremos um conjunto de "chaves" teclas
+
+        document.addEventListener ("keydown", (e) => {
+            keys[e.code] = true;
+        });
+
+        document.addEventListener ("keyup", (e) => {
+            keys[e.code] = false;
+        });
+
+        setInterval("gameLoop()", 16);
+        
+        function desenharMapa()
+        {
+            for(let lin = 0; lin < tilemap.length ; lin++)
+            {
+                for(let col = 0; col < tilemap[lin].length; col++)
+                {
+                    let tile = tilemap[lin][col];
+                    let x = col * TILESIZE;
+                    let y = area_jogo.height - (tilemap.length - lin) * TILESIZE;
+                    if(tile === 1)
+                    {
+                        ctx.drawImage(piso, x, y, TILESIZE, TILESIZE);
+                    }
+                    if(tile === 2)
+                    {
+                        ctx.drawImage(blc1, x, y, TILESIZE, TILESIZE);
+                    }
+                }
+            } // dim da estrutura repetição for
+        } // fim do desenharMapa
+
+        function desenhar(){
+            ctx.clearRect(0, 0, area_jogo.width, area_jogo.height);
+            ctx.drawImage(fundo, fundoProps.x, fundoProps.y, fundoProps.larg, fundoProps.alt);
+            //ctx.drawImage(selva, selvaProps.x, selvaProps.y, selvaProps.larg, selvaProps.alt);
+           desenharMapa();
+            ctx.drawImage(player, plrProps.x, plrProps.y, plrProps.larg, plrProps.alt);
+        }
+        function movimento(){
+            if(keys["KeyA"]){
+                plrProps.x -= veloc;
+            }
+            if(keys["KeyD"])
+            {
+                plrProps.x += veloc;
+            }
+            if(keys["Space"] && noChao)
+            {
+                plrProps.y -= velocY;
+                noChao = false;
+            }
+        }
+        function gameLoop(){
+            desenhar();
+            movimento();
+        }
+
+    </script>
+</body>
+</html>
